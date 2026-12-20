@@ -133,7 +133,10 @@ export default function ShardCanvas({ activeView }: { activeView: ViewId }) {
     let rafId: number | null = null;
 
     const pointer = { targetX: 0, targetY: 0, x: 0, y: 0 };
-    const viewState = { ...viewTargetRef.current };
+    const hashView = window.location.hash.replace('#', '') as ViewId;
+    const initialPreset = VIEW_PRESETS[hashView] ?? viewTargetRef.current;
+    viewTargetRef.current = initialPreset;
+    const viewState = { ...initialPreset };
 
     /* Deterministic PRNG matching exact static composition */
     let seed = 200309;
