@@ -377,9 +377,9 @@ export default function ShardCanvas({ activeView }: { activeView: ViewId }) {
 
     function resize() {
       if (!canvas || !ctx) return;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = window.innerWidth;
       height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, width < 640 ? 1.5 : 2);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       canvas.style.width = `${width}px`;
@@ -396,22 +396,29 @@ export default function ShardCanvas({ activeView }: { activeView: ViewId }) {
       pointer.y += (pointer.targetY - pointer.y) * 0.048;
 
       const target = viewTargetRef.current;
+      const isPortrait = height > width;
+      const targetOx = isPortrait && target === VIEW_PRESETS.home ? 0.38 : target.ox;
+      const targetOy = isPortrait && target === VIEW_PRESETS.home ? 0.28 : target.oy;
       const lerp = prefersReducedMotion ? 1 : 0.06;
-      viewState.ox += (target.ox - viewState.ox) * lerp;
-      viewState.oy += (target.oy - viewState.oy) * lerp;
+      viewState.ox += (targetOx - viewState.ox) * lerp;
+      viewState.oy += (targetOy - viewState.oy) * lerp;
       viewState.scale += (target.scale - viewState.scale) * lerp;
       viewState.alpha += (target.alpha - viewState.alpha) * lerp;
 
       const cx = width * viewState.ox;
       const cy = height * viewState.oy;
-      const fov = Math.max(width, height) * 0.72 * viewState.scale;
+      const baseSpan = isPortrait ? Math.min(width * 1.15, height * 0.62) : Math.max(width, height) * 0.72;
+      const fov = baseSpan * viewState.scale;
       const camDist = 640;
 
       ctx.save();
       ctx.globalAlpha = viewState.alpha;
 
-      const rx = prefersReducedMotion ? 0 : Math.sin(time * 0.00026) * 0.055 + pointer.y * 0.14;
-      const ry = prefersReducedMotion ? 0 : Math.cos(time * 0.00022) * 0.065 + pointer.x * 0.18;
+      /* Subtle autonomous sway so phones (no hover cursor) still feel clearly alive */
+      const autoTiltY = prefersReducedMotion ? 0 : Math.sin(time * 0.00045) * (isPortrait ? 0.16 : 0.065);
+      const autoTiltX = prefersReducedMotion ? 0 : Math.sin(time * 0.00038) * (isPortrait ? 0.11 : 0.055);
+      const rx = autoTiltX + (prefersReducedMotion ? 0 : pointer.y * 0.14);
+      const ry = autoTiltY + (prefersReducedMotion ? 0 : pointer.x * 0.18);
       const rz = -0.06;
 
       for (let i = 0; i < rays.length; i++) {
@@ -668,6 +675,13 @@ export default function ShardCanvas({ activeView }: { activeView: ViewId }) {
       pointer.targetY = (e.clientY / height) * 2 - 1;
     };
 
+    const handleTouchMove = (e: TouchEvent) => {
+      if (width === 0 || height === 0 || e.touches.length === 0) return;
+      const t = e.touches[0];
+      pointer.targetX = (t.clientX / width) * 2 - 1;
+      pointer.targetY = (t.clientY / height) * 2 - 1;
+    };
+
     const handlePointerLeave = () => {
       pointer.targetX = 0;
       pointer.targetY = 0;
@@ -694,6 +708,9 @@ export default function ShardCanvas({ activeView }: { activeView: ViewId }) {
 
     window.addEventListener('resize', resize, { passive: true });
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    window.addEventListener('touchstart', handleTouchMove, { passive: true });
+    window.addEventListener('touchmove', handleTouchMove, { passive: true });
+    window.addEventListener('touchend', handlePointerLeave, { passive: true });
     window.addEventListener('pointerleave', handlePointerLeave, { passive: true });
     document.addEventListener('visibilitychange', handleVisibilityChange);
     reducedMotionQuery.addEventListener('change', handleReducedMotionChange);
@@ -702,6 +719,9 @@ export default function ShardCanvas({ activeView }: { activeView: ViewId }) {
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('touchstart', handleTouchMove);
+      window.removeEventListener('touchmove', handleTouchMove);
+      window.removeEventListener('touchend', handlePointerLeave);
       window.removeEventListener('pointerleave', handlePointerLeave);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       reducedMotionQuery.removeEventListener('change', handleReducedMotionChange);
