@@ -1,8 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { put } from '@vercel/blob';
 import { NextResponse } from 'next/server';
 import { isAuthenticatedRequest } from '@/lib/auth';
+import { isBlobStorageEnabled } from '@/lib/content';
 
 const ALLOWED_TYPES: Record<string, string> = {
   'image/png': 'png',
@@ -50,6 +52,22 @@ export async function POST(request: Request) {
   }
 
   const filename = `${Date.now()}-${randomUUID().slice(0, 8)}.${ext}`;
+
+  if (isBlobStorageEnabled()) {
+    try {
+      const blob = await put(`uploads/${filename}`, file, {
+        access: 'public',
+        contentType: file.type,
+      });
+      return NextResponse.json({ url: blob.url, storage: 'blob' });
+    } catch {
+      return NextResponse.json(
+        { error: 'Gagal mengupload file ke Vercel Blob.' },
+        { status: 500 }
+      );
+    }
+  }
+
   const uploadsDir = path.join(process.cwd(), 'public', 'uploads');
   const filePath = path.join(uploadsDir, filename);
 
@@ -57,18 +75,18 @@ export async function POST(request: Request) {
     await mkdir(uploadsDir, { recursive: true });
     const bytes = Buffer.from(await file.arrayBuffer());
     await writeFile(filePath, bytes);
-    return NextResponse.json({ url: `/uploads/${filename}` });
+    return NextResponse.json({ url: `/uploads/${filename}`, storage: 'local' });
   } catch (err) {
     const code = (err as NodeJS.ErrnoException | undefined)?.code;
     if (code === 'EROFS' || code === 'EACCES' || code === 'EPERM') {
       return NextResponse.json(
         {
           error:
-            'Filesystem bersifat read-only. Upload gambar lokal hanya tersedia saat dijalankan di komputer lokal.',
+            'Filesystem bersifat read-only. Hubungkan Vercel Blob (BLOB_READ_WRITE_TOKEN) agar upload bisa tersimpan di Vercel.',
         },
         { status: 503 }
       );
     }
-    return NextResponse.json({ error: 'Gagal menyimpan gambar.' }, { status: 500 });
+    return NextResponse.json({ error: 'Gagal menyimpan file.' }, { status: 500 });
   }
 }

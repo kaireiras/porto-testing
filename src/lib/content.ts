@@ -1,5 +1,6 @@
 import { readFile, writeFile, rename, mkdir } from 'node:fs/promises';
 import path from 'node:path';
+import { list, put } from '@vercel/blob';
 import type {
   PortfolioContent,
   ProfileContent,
@@ -10,6 +11,11 @@ import type {
 import { DEFAULT_CONTENT } from '@/data/defaultContent';
 
 export const CONTENT_FILE_PATH = path.join(process.cwd(), 'src', 'data', 'content.json');
+const CONTENT_BLOB_PATHNAME = 'portfolio/content.json';
+
+export function isBlobStorageEnabled(): boolean {
+  return Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+}
 
 function asString(value: unknown, fallback = ''): string {
   return typeof value === 'string' ? value : fallback;
@@ -134,7 +140,7 @@ export function validateAndNormalizeContent(input: unknown): PortfolioContent {
   return { profile, projects, experience };
 }
 
-export async function readPortfolioContent(): Promise<PortfolioContent> {
+async function readLocalContent(): Promise<PortfolioContent> {
   try {
     const raw = await readFile(CONTENT_FILE_PATH, 'utf8');
     const parsed = JSON.parse(raw);
@@ -144,11 +150,43 @@ export async function readPortfolioContent(): Promise<PortfolioContent> {
   }
 }
 
-export async function writePortfolioContent(content: PortfolioContent): Promise<void> {
+export async function readPortfolioContent(): Promise<PortfolioContent> {
+  if (isBlobStorageEnabled()) {
+    try {
+      const { blobs } = await list({ prefix: CONTENT_BLOB_PATHNAME, limit: 1 });
+      const blob = blobs.find((b) => b.pathname === CONTENT_BLOB_PATHNAME) ?? blobs[0];
+      if (blob) {
+        const res = await fetch(`${blob.url}?t=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          const parsed = await res.json();
+          return validateAndNormalizeContent(parsed);
+        }
+      }
+    } catch {
+      // Fall back to local/default content if Blob is empty or temporarily unreachable
+    }
+  }
+  return readLocalContent();
+}
+
+export async function writePortfolioContent(content: PortfolioContent): Promise<'blob' | 'local'> {
+  const payload = `${JSON.stringify(content, null, 2)}\n`;
+
+  if (isBlobStorageEnabled()) {
+    await put(CONTENT_BLOB_PATHNAME, payload, {
+      access: 'public',
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      contentType: 'application/json',
+      cacheControlMaxAge: 0,
+    });
+    return 'blob';
+  }
+
   const dir = path.dirname(CONTENT_FILE_PATH);
   await mkdir(dir, { recursive: true });
   const tmpPath = `${CONTENT_FILE_PATH}.tmp`;
-  const payload = `${JSON.stringify(content, null, 2)}\n`;
   await writeFile(tmpPath, payload, 'utf8');
   await rename(tmpPath, CONTENT_FILE_PATH);
+  return 'local';
 }

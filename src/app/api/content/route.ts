@@ -36,22 +36,22 @@ export async function PUT(request: Request) {
   }
 
   try {
-    await writePortfolioContent(normalized);
+    const storage = await writePortfolioContent(normalized);
     revalidatePath('/');
-    return NextResponse.json({ ok: true, content: normalized });
+    return NextResponse.json({ ok: true, storage, content: normalized });
   } catch (err) {
     const code = (err as NodeJS.ErrnoException | undefined)?.code;
     if (code === 'EROFS' || code === 'EACCES' || code === 'EPERM') {
       return NextResponse.json(
         {
           error:
-            'Filesystem bersifat read-only (mis. di Vercel). Gunakan tombol Export JSON lalu commit src/data/content.json, atau jalankan /admin di lokal.',
+            'Filesystem bersifat read-only. Hubungkan Vercel Blob (BLOB_READ_WRITE_TOKEN) agar perubahan tersimpan di Vercel, atau gunakan Export JSON.',
         },
         { status: 503 }
       );
     }
     return NextResponse.json(
-      { error: 'Gagal menyimpan konten ke file JSON.' },
+      { error: 'Gagal menyimpan konten.' },
       { status: 500 }
     );
   }
