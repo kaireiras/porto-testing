@@ -190,7 +190,17 @@ export default function PortfolioApp({ content }: { content: PortfolioContent })
                     {displayedProject.techStack && (
                       <div className="detail-group">
                         <div className="detail-label">tech stack</div>
-                        <p className="detail-text">{displayedProject.techStack}</p>
+                        <ul className="tech-list" aria-label="Tech stack">
+                          {displayedProject.techStack
+                            .split(',')
+                            .map((item) => item.trim())
+                            .filter(Boolean)
+                            .map((item) => (
+                              <li key={item} className="tech-tag">
+                                {item}
+                              </li>
+                            ))}
+                        </ul>
                       </div>
                     )}
                   </div>

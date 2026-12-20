@@ -28,9 +28,9 @@ const VIEW_PRESETS: Record<
   { ox: number; oy: number; scale: number; alpha: number }
 > = {
   home: { ox: 0.25, oy: 0.35, scale: 1.0, alpha: 1.0 },
-  projects: { ox: 0.5, oy: 0.5, scale: 0.72, alpha: 0.2 },
-  experience: { ox: 0.5, oy: 0.5, scale: 0.72, alpha: 0.2 },
-  about: { ox: 0.5, oy: 0.5, scale: 0.76, alpha: 0.22 },
+  projects: { ox: 0.5, oy: 0.5, scale: 0.72, alpha: 0.15 },
+  experience: { ox: 0.5, oy: 0.5, scale: 0.72, alpha: 0.15 },
+  about: { ox: 0.5, oy: 0.5, scale: 0.76, alpha: 0.2 },
 };
 
 const C = {
