@@ -1,0 +1,102 @@
+{
+  "headerLinks": [
+    {
+      "label": "github",
+      "url": "https://github.com/kaireiras",
+      "visible": true
+    },
+    {
+      "label": "linkedIn",
+      "url": "https://www.linkedin.com/in/rakaiahmadmaulana/",
+      "visible": true
+    },
+    {
+      "label": "blogs",
+      "url": "blogs",
+      "visible": true
+    }
+  ],
+  "profile": {
+    "heroTitle": "Hi, i’m Rakai",
+    "heroSubtitle": "a software engineer",
+    "email": "rakaiahmadmaulana@gmail.com",
+    "avatarUrl": "https://placehold.co/96x96/2b3a4a/ffffff?text=R",
+    "watermark1": "rakai",
+    "watermark2": "ahmad",
+    "watermark3": "maulana"
+  },
+  "work": [
+    {
+      "role": "Proyek Aplikasi Dasar - Dokter Hewan Fanina",
+      "period": "2024-2025",
+      "visible": true
+    },
+    {
+      "role": "Gadjah Mada Robotic Team (ORCA)",
+      "period": "2025-now",
+      "visible": true
+    },
+    {
+      "role": "?",
+      "period": "2026",
+      "visible": true
+    }
+  ],
+  "projects": [
+    {
+      "title": "Web Profile Dokter Hewan Fanina",
+      "date": "2025-2026",
+      "briefing": "Developed the backend system for the Praktik Dokter Hewan Fanina profile and service website. Responsible for designing the database architecture, building RESTful APIs, and managing user authentication (Login & Register), clinic reservation workflows, and dynamic content management including educational articles, galleries, and FAQs.   ",
+      "previewType": "iframe",
+      "mediaUrl": "https://compro-drhfanina-pad1.vercel.app/",
+      "websiteUrl": "https://compro-drhfanina-pad1.vercel.app/"
+    },
+    {
+      "title": "Upfund",
+      "date": "2025",
+      "briefing": "A collaborative crowdfunding and micro-investment web platform built to connect early-stage student initiatives with community backers. Engineered secure RESTful APIs, automated transaction verification workflows, and real-time campaign milestone tracking with clean relational database indexing.",
+      "previewType": "iframe",
+      "mediaUrl": "www.github.com/kaireiras/upfund",
+      "websiteUrl": "https://github.com/kaireiras/upfund"
+    },
+    {
+      "title": "CleanSweep",
+      "date": "2024-2025",
+      "briefing": "Smart waste-management reporting and scheduled pickup coordination system. Built backend services for geolocation-based route clustering, role-based dispatcher dashboards, and automated status notifications to streamline neighborhood sanitation operations.",
+      "previewType": "iframe",
+      "mediaUrl": "https://cleansweep-nine.vercel.app/",
+      "websiteUrl": "https://cleansweep-nine.vercel.app/"
+    },
+    {
+      "title": "ORCA Dashboard Ground Control System",
+      "date": "2025-now",
+      "briefing": "Real-time telemetry visualization and mission control dashboard developed for the Gadjah Mada Robotic Team (ORCA). Handles low-latency sensor stream ingestion, thruster diagnostics, attitude indicators, and waypoint mission execution during autonomous underwater vehicle trials.",
+      "previewType": "image",
+      "mediaUrl": "/api/blob?url=https%3A%2F%2Fsgl47wzqpuwonrvg.private.blob.vercel-storage.com%2Fpreviews%2F50a48e13-2b31-4ae9-96a0-5200e4e55942.jpg",
+      "websiteUrl": "https://github.com/Ryzen0000001/ORCA-gcs"
+    },
+    {
+      "title": "Kaderflow",
+      "date": "now",
+      "briefing": "coming soon!",
+      "previewType": "iframe",
+      "mediaUrl": "",
+      "websiteUrl": ""
+    }
+  ],
+  "techStack": [
+    {
+      "category": "Backend",
+      "items": "Laravel, Node.js, Go, FastAPI"
+    },
+    {
+      "category": "Database",
+      "items": "PostgreSQL, MySQL"
+    },
+    {
+      "category": "Tools",
+      "items": "Linux, Git, Podman, Postman"
+    }
+  ],
+  "blogs": []
+}

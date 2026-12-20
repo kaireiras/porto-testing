@@ -1,12 +1,46 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import ShardCanvas from '@/components/ShardCanvas';
-import { EXPERIENCE, PROJECTS, type ViewId } from '@/data/portfolio';
+import type { PortfolioContent, ViewId } from '@/data/portfolio';
 
 const VIEWS: ViewId[] = ['home', 'projects', 'experience', 'about'];
+const DESKTOP_IFRAME_WIDTH = 1440;
 
-export default function PortfolioApp() {
+function DesktopIframePreview({ src, title }: { src: string; title: string }) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [scale, setScale] = useState(0.42);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const update = () => {
+      const w = el.getBoundingClientRect().width;
+      if (w > 0) setScale(w / DESKTOP_IFRAME_WIDTH);
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  return (
+    <div ref={containerRef} className="preview-box" aria-label={`${title} preview`}>
+      <iframe
+        src={src}
+        title={title}
+        loading="lazy"
+        sandbox="allow-scripts allow-same-origin"
+        className="preview-iframe"
+        style={{ transform: `scale(${scale})` }}
+      />
+    </div>
+  );
+}
+
+export default function PortfolioApp({ content }: { content: PortfolioContent }) {
+  const { profile, projects, experience } = content;
+
   const [activeView, setActiveView] = useState<ViewId>('home');
   const [selectedProjectIdx, setSelectedProjectIdx] = useState(0);
   const [hoveredProjectIdx, setHoveredProjectIdx] = useState<number | null>(null);
@@ -37,7 +71,7 @@ export default function PortfolioApp() {
       if (e.key === 'Escape' && activeView !== 'home') {
         navigate('home');
       } else if (activeView === 'experience') {
-        const slides = EXPERIENCE[selectedExperienceIdx]?.slides ?? [];
+        const slides = experience[selectedExperienceIdx]?.slides ?? [];
         if (slides.length === 0) return;
         if (e.key === 'ArrowRight') {
           setActiveSlideIdx((prev) => (prev + 1) % slides.length);
@@ -48,10 +82,17 @@ export default function PortfolioApp() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeView, navigate, selectedExperienceIdx]);
+  }, [activeView, navigate, experience, selectedExperienceIdx]);
 
-  const displayedProject = PROJECTS[hoveredProjectIdx ?? selectedProjectIdx];
-  const currentExperience = EXPERIENCE[selectedExperienceIdx];
+  const safeProjectIdx = Math.min(selectedProjectIdx, Math.max(0, projects.length - 1));
+  const safeHoveredIdx =
+    hoveredProjectIdx !== null && hoveredProjectIdx < projects.length
+      ? hoveredProjectIdx
+      : null;
+  const displayedProject = projects[safeHoveredIdx ?? safeProjectIdx] ?? null;
+
+  const safeExpIdx = Math.min(selectedExperienceIdx, Math.max(0, experience.length - 1));
+  const currentExperience = experience[safeExpIdx] ?? null;
 
   return (
     <>
@@ -66,8 +107,8 @@ export default function PortfolioApp() {
           <section className="view view-home" aria-label="Home">
             <div className="home-stack">
               <div className="identity-block">
-                <h1 className="identity-title">Hi, I’m Rakai</h1>
-                <p className="identity-subtitle">a software engineer</p>
+                <h1 className="identity-title">{profile.title}</h1>
+                <p className="identity-subtitle">{profile.subtitle}</p>
               </div>
 
               <nav className="home-nav" aria-label="Main navigation">
@@ -113,15 +154,15 @@ export default function PortfolioApp() {
                 <p className="section-subtitle">projects that I’ve made</p>
 
                 <ul className="item-list" role="listbox" aria-label="Projects">
-                  {PROJECTS.map((proj, idx) => (
+                  {projects.map((proj, idx) => (
                     <li
                       key={proj.id}
                       role="option"
-                      aria-selected={idx === selectedProjectIdx}
+                      aria-selected={idx === safeProjectIdx}
                     >
                       <button
                         type="button"
-                        className={`item-btn${idx === selectedProjectIdx ? ' is-selected' : ''}`}
+                        className={`item-btn${idx === safeProjectIdx ? ' is-selected' : ''}`}
                         onClick={() => setSelectedProjectIdx(idx)}
                         onPointerEnter={() => setHoveredProjectIdx(idx)}
                         onPointerLeave={() => setHoveredProjectIdx(null)}
@@ -133,33 +174,65 @@ export default function PortfolioApp() {
                 </ul>
               </div>
 
-              <div className="col-detail">
-                <div className="detail-group">
-                  <div className="detail-label">date</div>
-                  <div className="detail-text">{displayedProject.date}</div>
-                </div>
+              {displayedProject && (
+                <>
+                  <div className="col-detail">
+                    <div className="detail-group">
+                      <div className="detail-label">date</div>
+                      <div className="detail-text">{displayedProject.date}</div>
+                    </div>
 
-                <div className="detail-group">
-                  <div className="detail-label">briefing</div>
-                  <p className="detail-text">{displayedProject.briefing}</p>
-                </div>
-              </div>
+                    <div className="detail-group">
+                      <div className="detail-label">briefing</div>
+                      <p className="detail-text">{displayedProject.briefing}</p>
+                    </div>
 
-              <div className="col-preview">
-                <div className="preview-box" aria-label={`${displayedProject.title} preview`}>
-                  {displayedProject.image ? (
-                    <img src={displayedProject.image} alt={displayedProject.title} />
-                  ) : null}
-                </div>
-                <a
-                  className="preview-link"
-                  href={displayedProject.url || '#projects'}
-                  target={displayedProject.url ? '_blank' : undefined}
-                  rel={displayedProject.url ? 'noopener noreferrer' : undefined}
-                >
-                  click to go to the website
-                </a>
-              </div>
+                    {displayedProject.techStack && (
+                      <div className="detail-group">
+                        <div className="detail-label">tech stack</div>
+                        <p className="detail-text">{displayedProject.techStack}</p>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="col-preview">
+                    {displayedProject.previewType === 'iframe' &&
+                    displayedProject.image &&
+                    displayedProject.image.startsWith('https://') &&
+                    !displayedProject.image.includes('github.com') ? (
+                      <DesktopIframePreview
+                        src={displayedProject.image}
+                        title={displayedProject.title}
+                      />
+                    ) : (
+                      <div
+                        className="preview-box"
+                        aria-label={`${displayedProject.title} preview`}
+                      >
+                        {displayedProject.image &&
+                        displayedProject.previewType !== 'iframe' ? (
+                          <img
+                            src={displayedProject.image}
+                            alt={displayedProject.title}
+                          />
+                        ) : (
+                          <span className="preview-placeholder" aria-hidden="true">
+                            ?
+                          </span>
+                        )}
+                      </div>
+                    )}
+                    <a
+                      className="preview-link"
+                      href={displayedProject.url || '#projects'}
+                      target={displayedProject.url ? '_blank' : undefined}
+                      rel={displayedProject.url ? 'noopener noreferrer' : undefined}
+                    >
+                      click to go to the website
+                    </a>
+                  </div>
+                </>
+              )}
             </div>
 
             <button
@@ -180,15 +253,15 @@ export default function PortfolioApp() {
                 <p className="section-subtitle">teams I’ve worked with</p>
 
                 <ul className="item-list" role="listbox" aria-label="Experience">
-                  {EXPERIENCE.map((exp, idx) => (
+                  {experience.map((exp, idx) => (
                     <li
                       key={exp.id}
                       role="option"
-                      aria-selected={idx === selectedExperienceIdx}
+                      aria-selected={idx === safeExpIdx}
                     >
                       <button
                         type="button"
-                        className={`item-btn${idx === selectedExperienceIdx ? ' is-selected' : ''}`}
+                        className={`item-btn${idx === safeExpIdx ? ' is-selected' : ''}`}
                         onClick={() => {
                           setSelectedExperienceIdx(idx);
                           setActiveSlideIdx(0);
@@ -201,60 +274,68 @@ export default function PortfolioApp() {
                 </ul>
               </div>
 
-              <div className="col-detail">
-                <div className="detail-group">
-                  <div className="detail-label">date</div>
-                  <div className="detail-text">{currentExperience.date}</div>
-                </div>
+              {currentExperience && (
+                <>
+                  <div className="col-detail">
+                    <div className="detail-group">
+                      <div className="detail-label">date</div>
+                      <div className="detail-text">{currentExperience.date}</div>
+                    </div>
 
-                <div className="detail-group">
-                  <div className="detail-label">briefing</div>
-                  <p className="detail-text">{currentExperience.briefing}</p>
-                </div>
-              </div>
+                    <div className="detail-group">
+                      <div className="detail-label">briefing</div>
+                      <p className="detail-text">{currentExperience.briefing}</p>
+                    </div>
+                  </div>
 
-              <div className="col-preview">
-                <div
-                  className="preview-box"
-                  aria-roledescription="carousel"
-                  aria-label={`${currentExperience.title} photos`}
-                >
-                  <div className="carousel-track">
-                    {currentExperience.slides.map((slide, idx) => (
-                      <div
-                        key={slide.alt}
-                        role="tabpanel"
-                        aria-label={slide.alt}
-                        className={`carousel-slide carousel-slide--${(idx % 3) + 1}${
-                          idx === activeSlideIdx ? ' is-active' : ''
-                        }`}
-                      >
-                        {slide.image ? (
-                          <img src={slide.image} alt={slide.alt} />
-                        ) : null}
+                  <div className="col-preview">
+                    <div
+                      className="preview-box"
+                      aria-roledescription="carousel"
+                      aria-label={`${currentExperience.title} photos`}
+                    >
+                      <div className="carousel-track">
+                        {currentExperience.slides.map((slide, idx) => (
+                          <div
+                            key={`${slide.alt}-${idx}`}
+                            role="tabpanel"
+                            aria-label={slide.alt}
+                            className={`carousel-slide carousel-slide--${(idx % 3) + 1}${
+                              idx === activeSlideIdx ? ' is-active' : ''
+                            }`}
+                          >
+                            {slide.image ? (
+                              <img src={slide.image} alt={slide.alt} />
+                            ) : (
+                              <span className="preview-placeholder" aria-hidden="true">
+                                ?
+                              </span>
+                            )}
+                          </div>
+                        ))}
                       </div>
-                    ))}
-                  </div>
 
-                  <div
-                    className="carousel-dots"
-                    role="tablist"
-                    aria-label="Experience slides"
-                  >
-                    {currentExperience.slides.map((slide, idx) => (
-                      <button
-                        key={slide.alt}
-                        type="button"
-                        role="tab"
-                        aria-selected={idx === activeSlideIdx}
-                        aria-label={`Slide ${idx + 1}`}
-                        className="carousel-dot"
-                        onClick={() => setActiveSlideIdx(idx)}
-                      />
-                    ))}
+                      <div
+                        className="carousel-dots"
+                        role="tablist"
+                        aria-label="Experience slides"
+                      >
+                        {currentExperience.slides.map((slide, idx) => (
+                          <button
+                            key={`${slide.alt}-${idx}`}
+                            type="button"
+                            role="tab"
+                            aria-selected={idx === activeSlideIdx}
+                            aria-label={`Slide ${idx + 1}`}
+                            className="carousel-dot"
+                            onClick={() => setActiveSlideIdx(idx)}
+                          />
+                        ))}
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
+                </>
+              )}
             </div>
 
             <button
@@ -271,17 +352,68 @@ export default function PortfolioApp() {
           <section className="view view-about" aria-label="About">
             <div className="about-column">
               <div className="identity-block">
-                <h2 className="identity-title">Hi, I’m Rakai</h2>
-                <p className="identity-subtitle">a software engineer</p>
+                <h2 className="identity-title">{profile.title}</h2>
+                <p className="identity-subtitle">{profile.subtitle}</p>
               </div>
 
               <div className="about-content">
-                <h3 className="about-heading">About</h3>
-                <p className="about-text">
-                  Short bio placeholder. Replace with your background, the software
-                  you enjoy building, and what you are currently working on.
-                </p>
+                <h3 className="about-heading">{profile.aboutHeading}</h3>
+                <p className="about-text">{profile.aboutText}</p>
               </div>
+
+              {(profile.email || profile.linkedinUrl || profile.githubUrl || profile.cvUrl) && (
+                <div className="about-contact">
+                  <h3 className="about-heading">Contact</h3>
+                  <ul className="about-contact-list">
+                    {profile.email && (
+                      <li>
+                        <a
+                          className="about-contact-link"
+                          href={`mailto:${profile.email}`}
+                        >
+                          {profile.email}
+                        </a>
+                      </li>
+                    )}
+                    {profile.linkedinUrl && (
+                      <li>
+                        <a
+                          className="about-contact-link"
+                          href={profile.linkedinUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          linkedin
+                        </a>
+                      </li>
+                    )}
+                    {profile.githubUrl && (
+                      <li>
+                        <a
+                          className="about-contact-link"
+                          href={profile.githubUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          github
+                        </a>
+                      </li>
+                    )}
+                  </ul>
+
+                  {profile.cvUrl && (
+                    <a
+                      className="about-cv-link"
+                      href={profile.cvUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      download
+                    >
+                      download cv
+                    </a>
+                  )}
+                </div>
+              )}
 
               <button
                 type="button"

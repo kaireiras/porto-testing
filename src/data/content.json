@@ -1,0 +1,86 @@
+{
+  "profile": {
+    "title": "Hi, I’m Rakai",
+    "subtitle": "a software engineer",
+    "aboutHeading": "About",
+    "aboutText": "Short bio placeholder. Replace with your background, the software you enjoy building, and what you are currently working on.",
+    "email": "rakaiahmadmaulana@gmail.com",
+    "linkedinUrl": "https://www.linkedin.com/in/rakaiahmadmaulana/",
+    "githubUrl": "https://github.com/kaireiras",
+    "cvUrl": "/uploads/1797772048853-e76b22ef.pdf"
+  },
+  "projects": [
+    {
+      "id": "fanina",
+      "title": "Web Profile Dokter Hewan Fanina",
+      "date": "2025-2026",
+      "briefing": "Developed the backend system for the Praktik Dokter Hewan Fanina profile and service website. Responsible for designing the database architecture, building RESTful APIs, and managing user authentication (Login & Register), clinic reservation workflows, and dynamic content management including educational articles, galleries, and FAQs.",
+      "techStack": "Laravel, MySQL, RESTAPI",
+      "previewType": "iframe",
+      "image": "https://compro-drhfanina-pad1.vercel.app/",
+      "url": "https://compro-drhfanina-pad1.vercel.app/"
+    },
+    {
+      "id": "upfund",
+      "title": "Upfund",
+      "date": "2025",
+      "briefing": "A collaborative crowdfunding and micro-investment web platform built to connect early-stage student initiatives with community backers. Engineered secure RESTful APIs, automated transaction verification workflows, and real-time campaign milestone tracking with clean relational database indexing.",
+      "techStack": "Laravel, MySQL, RESTAPI",
+      "previewType": "iframe",
+      "image": "https://github.com/kaireiras/upfund",
+      "url": "https://github.com/kaireiras/upfund"
+    },
+    {
+      "id": "cleansweep",
+      "title": "CleanSweep",
+      "date": "2024-2025",
+      "briefing": "Smart waste-management reporting and scheduled pickup coordination system. Built backend services for geolocation-based route clustering, role-based dispatcher dashboards, and automated status notifications to streamline neighborhood sanitation operations.",
+      "techStack": "Solidity, JavaScript",
+      "previewType": "iframe",
+      "image": "https://cleansweep-nine.vercel.app/",
+      "url": "https://cleansweep-nine.vercel.app/"
+    },
+    {
+      "id": "orca-gcs",
+      "title": "ORCA Dashboard Ground Control System",
+      "date": "2025-now",
+      "briefing": "Real-time telemetry visualization and mission control dashboard developed for the Gadjah Mada Robotic Team (ORCA). Handles low-latency sensor stream ingestion, thruster diagnostics, attitude indicators, and waypoint mission execution during autonomous underwater vehicle trials.",
+      "techStack": "FASTAPI, NextJS, REST API",
+      "previewType": "image",
+      "image": "",
+      "url": "https://github.com/Ryzen0000001/ORCA-gcs"
+    },
+    {
+      "id": "kaderflow",
+      "title": "Kaderflow",
+      "date": "now",
+      "briefing": "coming soon!",
+      "techStack": "",
+      "previewType": "iframe",
+      "image": "",
+      "url": ""
+    }
+  ],
+  "experience": [
+    {
+      "id": "gmrt",
+      "title": "Gadjah Mada Robotic Team (ORCA)",
+      "date": "2025-now",
+      "briefing": "Real-time telemetry visualization and mission control dashboard for the Gadjah Mada Robotic Team (ORCA).",
+      "slides": [
+        {
+          "image": "/uploads/1797771472454-62b82e7f.jpg",
+          "alt": "Gadjah Mada Robotic Team (ORCA) photo 1"
+        },
+        {
+          "image": "/uploads/1797771482812-e791b2b5.jpg",
+          "alt": "Gadjah Mada Robotic Team (ORCA) photo 2"
+        },
+        {
+          "image": "/uploads/1797771490426-0a0a8929.jpg",
+          "alt": "Gadjah Mada Robotic Team (ORCA) photo 3"
+        }
+      ]
+    }
+  ]
+}

@@ -1,10 +1,23 @@
 export type ViewId = 'home' | 'projects' | 'experience' | 'about';
 
+export interface ProfileContent {
+  title: string;
+  subtitle: string;
+  aboutHeading: string;
+  aboutText: string;
+  email?: string;
+  linkedinUrl?: string;
+  githubUrl?: string;
+  cvUrl?: string;
+}
+
 export interface ProjectItem {
   id: string;
   title: string;
   date: string;
   briefing: string;
+  techStack?: string;
+  previewType?: 'image' | 'iframe';
   image?: string;
   url?: string;
 }
@@ -20,6 +33,12 @@ export interface ExperienceItem {
   date: string;
   briefing: string;
   slides: ExperienceSlide[];
+}
+
+export interface PortfolioContent {
+  profile: ProfileContent;
+  projects: ProjectItem[];
+  experience: ExperienceItem[];
 }
 
 export const PROJECTS: ProjectItem[] = [

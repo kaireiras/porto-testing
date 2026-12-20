@@ -1,0 +1,7 @@
+{
+  "username": "kaireiras",
+  "passwordSalt": "6de59c9d39966cb8fd41ab4cb72537b1",
+  "passwordHash": "08a1bcbfc814aaaa670f777805b3f5928b8fcca3a7d5024e9300bcaefa3fe0387bd45a3b3946c8ca66c040c613be406adb248a1c241dc1e755d99e38f873229f",
+  "sessionSecret": "e1c9e84d9a6168c9eb22f238246215f705bbbd5006a1cd181866259f8b57f053",
+  "createdAt": "2026-12-20T12:43:09.412Z"
+}
