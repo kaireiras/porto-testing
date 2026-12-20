@@ -56,6 +56,7 @@ export default function PortfolioApp() {
   return (
     <>
       <ShardCanvas activeView={activeView} />
+      <div className="grain-overlay" aria-hidden="true" />
       <a className="skip" href="#main">
         Skip to content
       </a>
