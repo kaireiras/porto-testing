@@ -46,6 +46,18 @@ export default function PortfolioApp({ content }: { content: PortfolioContent })
   const [hoveredProjectIdx, setHoveredProjectIdx] = useState<number | null>(null);
   const [selectedExperienceIdx, setSelectedExperienceIdx] = useState(0);
   const [activeSlideIdx, setActiveSlideIdx] = useState(0);
+  const coordRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const onPointerMove = (e: PointerEvent) => {
+      if (!coordRef.current) return;
+      const x = Math.max(0, Math.round(e.clientX)).toString().padStart(4, '0');
+      const y = Math.max(0, Math.round(e.clientY)).toString().padStart(4, '0');
+      coordRef.current.textContent = `SYS // 01  X:${x} Y:${y}`;
+    };
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    return () => window.removeEventListener('pointermove', onPointerMove);
+  }, []);
 
   const navigate = useCallback((view: ViewId, updateHash = true) => {
     setActiveView(view);
@@ -105,6 +117,9 @@ export default function PortfolioApp({ content }: { content: PortfolioContent })
       <main id="main" className="canvas">
         {activeView === 'home' && (
           <section className="view view-home" aria-label="Home">
+            <div ref={coordRef} className="coord-label" aria-hidden="true">
+              SYS // 01  X:0000 Y:0000
+            </div>
             <div className="home-stack">
               <div className="identity-block">
                 <h1 className="identity-title">{profile.title}</h1>

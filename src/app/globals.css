@@ -16,8 +16,8 @@
   --text-lg: 1.25rem;
   --text-xl: 1.5625rem;
   --text-2xl: 2rem;
-  --text-display: clamp(2rem, 2.6vw + 0.75rem, 2.75rem);
-  --text-section: clamp(1.75rem, 2vw + 0.75rem, 2.35rem);
+  --text-display: clamp(2.25rem, 3.2vw + 0.75rem, 3.25rem);
+  --text-section: clamp(1.5rem, 1.8vw + 0.65rem, 2rem);
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --dur-micro: 120ms;
@@ -37,6 +37,7 @@
 
   --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --container: 1440px;
   --gutter: clamp(24px, 7vw, 112px);
@@ -164,14 +165,14 @@ img {
   flex-direction: column;
   align-items: flex-end;
   text-align: right;
-  gap: 28px;
+  gap: 40px;
 }
 
 .identity-block {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: var(--space-2xs);
+  gap: var(--space-xs);
 }
 
 .about-column .identity-block {
@@ -181,26 +182,45 @@ img {
 .identity-title {
   display: inline-block;
   width: fit-content;
-  padding: 2px 8px;
+  padding: 4px 12px;
   border-radius: 0;
-  background: var(--color-highlight);
+  background: var(--color-ink);
   font-family: var(--font-display);
   font-size: var(--text-display);
-  font-weight: 500;
-  line-height: 1.08;
-  letter-spacing: -0.03em;
-  color: var(--color-ink);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  color: var(--color-paper);
 }
 
 .identity-subtitle {
   display: inline-block;
   width: fit-content;
-  padding: 2px 6px;
+  padding: 0;
   border-radius: 0;
-  background: var(--color-highlight);
+  background: transparent;
+  font-family: var(--font-mono);
   font-size: var(--text-sm);
   font-weight: 400;
-  color: var(--color-ink);
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+  color: var(--color-muted);
+}
+
+.coord-label {
+  position: fixed;
+  left: var(--gutter);
+  bottom: clamp(24px, 6svh, 56px);
+  z-index: 2;
+  pointer-events: none;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+  font-variant-numeric: tabular-nums;
 }
 
 .home-nav {
@@ -241,6 +261,26 @@ img {
 .home-menu-btn:hover {
   background: var(--color-ink);
   color: var(--color-paper);
+  font-family: var(--font-mono);
+}
+
+.home-menu-btn::before {
+  content: '> ';
+  font-family: var(--font-mono);
+  opacity: 0;
+  margin-right: 0;
+  display: inline-block;
+  width: 0;
+  overflow: hidden;
+  vertical-align: baseline;
+  transition: opacity var(--dur-micro) var(--ease-out);
+}
+
+.home-menu-btn:hover::before,
+.home-menu-btn:focus-visible::before {
+  opacity: 1;
+  width: auto;
+  margin-right: 4px;
 }
 
 .home-menu-btn:active {

@@ -21,6 +21,8 @@ interface Face {
   fill: string;
   stroke: string | null;
   lw: number;
+  patternKind?: 'hatch' | 'halftone';
+  nodePt?: ProjPt;
 }
 
 const VIEW_PRESETS: Record<
@@ -353,6 +355,42 @@ export default function ShardCanvas({ activeView }: { activeView: ViewId }) {
       };
     }
 
+    function createHatchPattern(): CanvasPattern | null {
+      if (!ctx) return null;
+      const pCanvas = document.createElement('canvas');
+      pCanvas.width = 10;
+      pCanvas.height = 10;
+      const pCtx = pCanvas.getContext('2d');
+      if (!pCtx) return null;
+      pCtx.strokeStyle = 'rgba(0, 255, 255, 0.32)';
+      pCtx.lineWidth = 0.85;
+      pCtx.beginPath();
+      pCtx.moveTo(-2, 10);
+      pCtx.lineTo(10, -2);
+      pCtx.moveTo(0, 12);
+      pCtx.lineTo(12, 0);
+      pCtx.stroke();
+      return ctx.createPattern(pCanvas, 'repeat');
+    }
+
+    function createHalftonePattern(): CanvasPattern | null {
+      if (!ctx) return null;
+      const pCanvas = document.createElement('canvas');
+      pCanvas.width = 8;
+      pCanvas.height = 8;
+      const pCtx = pCanvas.getContext('2d');
+      if (!pCtx) return null;
+      pCtx.fillStyle = 'rgba(255, 255, 255, 0.36)';
+      pCtx.beginPath();
+      pCtx.arc(2, 2, 1.05, 0, Math.PI * 2);
+      pCtx.arc(6, 6, 0.85, 0, Math.PI * 2);
+      pCtx.fill();
+      return ctx.createPattern(pCanvas, 'repeat');
+    }
+
+    const hatchPattern = createHatchPattern();
+    const halftonePattern = createHalftonePattern();
+
     function pushFace(
       faces: Face[],
       verts3: Vec3[],
@@ -363,7 +401,9 @@ export default function ShardCanvas({ activeView }: { activeView: ViewId }) {
       depthFactor: number,
       material: string,
       stroke: string,
-      lw: number
+      lw: number,
+      patternKind?: 'hatch' | 'halftone',
+      nodeVertIdx?: number
     ) {
       const pts: ProjPt[] = new Array(verts3.length);
       let avgZ = 0;
@@ -375,7 +415,8 @@ export default function ShardCanvas({ activeView }: { activeView: ViewId }) {
       avgZ /= verts3.length;
       const n = norm(cross(sub(verts3[1], verts3[0]), sub(verts3[2], verts3[0])));
       const ndl = Math.abs(dot(n, LIGHT));
-      faces.push({ pts, z: avgZ, fill: shade(material, ndl), stroke, lw });
+      const nodePt = nodeVertIdx !== undefined ? pts[nodeVertIdx] : undefined;
+      faces.push({ pts, z: avgZ, fill: shade(material, ndl), stroke, lw, patternKind, nodePt });
     }
 
     function resize() {
@@ -479,9 +520,13 @@ export default function ShardCanvas({ activeView }: { activeView: ViewId }) {
         const t2 = mkPt(r1, thh, tw, sk);
         const t3 = mkPt(r1, -thh, tw, sk);
 
-        pushFace(faces, [b0, b1, t1, t0], cx, cy, fov, camDist, sp.depthFactor, sp.material, sp.stroke, sp.lw);
+        const spikePattern =
+          i === 2 || i === 19 ? 'hatch' : i === 11 ? 'halftone' : undefined;
+        const spikeNode = i % 7 === 0 ? 2 : undefined;
+
+        pushFace(faces, [b0, b1, t1, t0], cx, cy, fov, camDist, sp.depthFactor, sp.material, sp.stroke, sp.lw, spikePattern, spikeNode);
         pushFace(faces, [b1, b2, t2, t1], cx, cy, fov, camDist, sp.depthFactor, sp.material === 'terra' ? 'charcoal' : sp.material, sp.stroke, sp.lw);
-        pushFace(faces, [b2, b3, t3, t2], cx, cy, fov, camDist, sp.depthFactor, sp.material === 'terra' ? 'white' : 'gray', sp.stroke, sp.lw);
+        pushFace(faces, [b2, b3, t3, t2], cx, cy, fov, camDist, sp.depthFactor, sp.material === 'terra' ? 'white' : 'gray', sp.stroke, sp.lw, i === 6 ? 'halftone' : undefined, i % 9 === 0 ? 2 : undefined);
         pushFace(faces, [b3, b0, t0, t3], cx, cy, fov, camDist, sp.depthFactor, sp.material, sp.stroke, sp.lw);
       }
 
@@ -507,11 +552,14 @@ export default function ShardCanvas({ activeView }: { activeView: ViewId }) {
           return transformGlobal({ x: p.x + sh.ox, y: p.y + sh.oy + fY, z: p.z + sh.oz }, rx, ry, rz);
         });
 
-        pushFace(faces, [v[0], v[1], v[4]], cx, cy, fov, camDist, sh.depthFactor, sh.material, sh.stroke, 0.7);
-        pushFace(faces, [v[1], v[2], v[4]], cx, cy, fov, camDist, sh.depthFactor, sh.material === 'terra' ? 'white' : 'gray', sh.stroke, 0.7);
+        const polyPattern = i === 0 || i === 8 ? 'hatch' : i === 4 ? 'halftone' : undefined;
+        const polyNode = i % 4 === 0 ? 2 : undefined;
+
+        pushFace(faces, [v[0], v[1], v[4]], cx, cy, fov, camDist, sh.depthFactor, sh.material, sh.stroke, 0.75, polyPattern, polyNode);
+        pushFace(faces, [v[1], v[2], v[4]], cx, cy, fov, camDist, sh.depthFactor, sh.material === 'terra' ? 'white' : 'gray', sh.stroke, 0.75);
         pushFace(faces, [v[2], v[3], v[4]], cx, cy, fov, camDist, sh.depthFactor, 'charcoal', C.wireBlack, 0.65);
-        pushFace(faces, [v[3], v[0], v[4]], cx, cy, fov, camDist, sh.depthFactor, sh.material, sh.stroke, 0.7);
-        pushFace(faces, [v[0], v[1], v[2], v[3]], cx, cy, fov, camDist, sh.depthFactor, sh.material, sh.stroke, 0.7);
+        pushFace(faces, [v[3], v[0], v[4]], cx, cy, fov, camDist, sh.depthFactor, sh.material, sh.stroke, 0.75);
+        pushFace(faces, [v[0], v[1], v[2], v[3]], cx, cy, fov, camDist, sh.depthFactor, sh.material, sh.stroke, 0.75, polyPattern);
       }
 
       for (let r = 0; r < ribbons.length; r++) {
@@ -540,10 +588,25 @@ export default function ShardCanvas({ activeView }: { activeView: ViewId }) {
         ctx.closePath();
         ctx.fillStyle = f.fill;
         ctx.fill();
+        if (f.patternKind) {
+          const pat = f.patternKind === 'hatch' ? hatchPattern : halftonePattern;
+          if (pat) {
+            ctx.fillStyle = pat;
+            ctx.fill();
+          }
+        }
         if (f.stroke) {
           ctx.strokeStyle = f.stroke;
           ctx.lineWidth = f.lw;
           ctx.stroke();
+        }
+        if (f.nodePt) {
+          const np = f.nodePt;
+          ctx.fillStyle = '#00FFFF';
+          ctx.fillRect(np.x - 1.5, np.y - 1.5, 3, 3);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+          ctx.lineWidth = 0.75;
+          ctx.strokeRect(np.x - 3.5, np.y - 3.5, 7, 7);
         }
       }
 
