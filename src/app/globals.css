@@ -627,6 +627,7 @@ img {
   line-height: 1.68;
   color: var(--color-ink-2);
   max-width: 56ch;
+  white-space: pre-line;
 }
 
 .about-contact {
