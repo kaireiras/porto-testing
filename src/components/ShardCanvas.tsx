@@ -36,11 +36,11 @@ const VIEW_PRESETS: Record<
 };
 
 const C = {
-  bg: '#0000FF',
-  wireRed: 'rgba(255, 255, 255, 0.45)',
-  wireRedSoft: 'rgba(0, 255, 255, 0.32)',
-  wireBlack: 'rgba(255, 255, 255, 0.35)',
-  wireBlackSoft: 'rgba(179, 217, 255, 0.24)',
+  bg: '#0E1FC8',
+  wireRed: 'rgba(220, 230, 255, 0.36)',
+  wireRedSoft: 'rgba(130, 225, 255, 0.24)',
+  wireBlack: 'rgba(220, 230, 255, 0.28)',
+  wireBlackSoft: 'rgba(179, 217, 255, 0.2)',
 };
 
 function rotX(p: Vec3, a: number): Vec3 {
@@ -88,20 +88,20 @@ function shade(material: string, ndl: number): string {
   switch (material) {
     case 'terra':
       return ndl > 0.72
-        ? '#FFFFFF'
+        ? '#DCE6FF'
         : ndl > 0.45
-          ? '#B3D9FF'
+          ? '#B3CFFF'
           : ndl > 0.24
-            ? '#66B2FF'
-            : '#1A33CC';
+            ? '#66A3F5'
+            : '#1A33B8';
     case 'white':
-      return ndl > 0.65 ? '#FFFFFF' : ndl > 0.36 ? '#E0E7FF' : '#B3D9FF';
+      return ndl > 0.65 ? '#DCE6FF' : ndl > 0.36 ? '#C4D7FF' : '#A6C4FF';
     case 'salmon':
-      return ndl > 0.65 ? '#66B2FF' : ndl > 0.36 ? '#1A33CC' : '#0000B3';
+      return ndl > 0.65 ? '#66A3F5' : ndl > 0.36 ? '#1A33B8' : '#0B1A9E';
     case 'charcoal':
-      return ndl > 0.58 ? '#000080' : '#050510';
+      return ndl > 0.58 ? '#091470' : '#07091A';
     default:
-      return ndl > 0.6 ? '#1A33CC' : '#0000B3';
+      return ndl > 0.6 ? '#1A33B8' : '#0B1A9E';
   }
 }
 
@@ -344,8 +344,8 @@ export default function ShardCanvas({ activeView }: { activeView: ViewId }) {
     ];
 
     function project(p: Vec3, cx: number, cy: number, fov: number, camDist: number, depthFactor: number): ProjPt {
-      const paraX = prefersReducedMotion ? 0 : -pointer.x * 26 * depthFactor;
-      const paraY = prefersReducedMotion ? 0 : -pointer.y * 18 * depthFactor;
+      const paraX = prefersReducedMotion ? 0 : -pointer.x * 10 * depthFactor;
+      const paraY = prefersReducedMotion ? 0 : -pointer.y * 7 * depthFactor;
       const z = p.z + camDist;
       const s = fov / Math.max(z, 90);
       return {
@@ -362,7 +362,7 @@ export default function ShardCanvas({ activeView }: { activeView: ViewId }) {
       pCanvas.height = 10;
       const pCtx = pCanvas.getContext('2d');
       if (!pCtx) return null;
-      pCtx.strokeStyle = 'rgba(0, 255, 255, 0.32)';
+      pCtx.strokeStyle = 'rgba(130, 225, 255, 0.24)';
       pCtx.lineWidth = 0.85;
       pCtx.beginPath();
       pCtx.moveTo(-2, 10);
@@ -380,7 +380,7 @@ export default function ShardCanvas({ activeView }: { activeView: ViewId }) {
       pCanvas.height = 8;
       const pCtx = pCanvas.getContext('2d');
       if (!pCtx) return null;
-      pCtx.fillStyle = 'rgba(255, 255, 255, 0.36)';
+      pCtx.fillStyle = 'rgba(220, 230, 255, 0.28)';
       pCtx.beginPath();
       pCtx.arc(2, 2, 1.05, 0, Math.PI * 2);
       pCtx.arc(6, 6, 0.85, 0, Math.PI * 2);
@@ -436,8 +436,8 @@ export default function ShardCanvas({ activeView }: { activeView: ViewId }) {
       ctx.fillStyle = C.bg;
       ctx.fillRect(0, 0, width, height);
 
-      pointer.x += (pointer.targetX - pointer.x) * 0.048;
-      pointer.y += (pointer.targetY - pointer.y) * 0.048;
+      pointer.x += (pointer.targetX - pointer.x) * 0.022;
+      pointer.y += (pointer.targetY - pointer.y) * 0.022;
 
       const target = viewTargetRef.current;
       const isPortrait = height > width;
@@ -458,11 +458,11 @@ export default function ShardCanvas({ activeView }: { activeView: ViewId }) {
       ctx.save();
       ctx.globalAlpha = viewState.alpha;
 
-      /* Subtle autonomous sway so phones (no hover cursor) still feel clearly alive */
-      const autoTiltY = prefersReducedMotion ? 0 : Math.sin(time * 0.00045) * (isPortrait ? 0.16 : 0.065);
-      const autoTiltX = prefersReducedMotion ? 0 : Math.sin(time * 0.00038) * (isPortrait ? 0.11 : 0.055);
-      const rx = autoTiltX + (prefersReducedMotion ? 0 : pointer.y * 0.14);
-      const ry = autoTiltY + (prefersReducedMotion ? 0 : pointer.x * 0.18);
+      /* Very slow, damped autonomous sway for calm, comfortable viewing */
+      const autoTiltY = prefersReducedMotion ? 0 : Math.sin(time * 0.00018) * (isPortrait ? 0.055 : 0.028);
+      const autoTiltX = prefersReducedMotion ? 0 : Math.sin(time * 0.00015) * (isPortrait ? 0.04 : 0.022);
+      const rx = autoTiltX + (prefersReducedMotion ? 0 : pointer.y * 0.05);
+      const ry = autoTiltY + (prefersReducedMotion ? 0 : pointer.x * 0.06);
       const rz = -0.06;
 
       for (let i = 0; i < rays.length; i++) {
@@ -483,7 +483,7 @@ export default function ShardCanvas({ activeView }: { activeView: ViewId }) {
 
       for (let i = 0; i < spikes.length; i++) {
         const sp = spikes[i];
-        const breathe = prefersReducedMotion ? 0 : Math.sin(time * sp.breathSpeed + sp.breathPhase) * sp.breathAmp;
+        const breathe = prefersReducedMotion ? 0 : Math.sin(time * sp.breathSpeed * 0.4 + sp.breathPhase) * (sp.breathAmp * 0.45);
         const th = sp.theta + breathe;
         const ph = sp.phi + breathe * 0.6;
         const cT = Math.cos(th), sT = Math.sin(th);
@@ -494,7 +494,7 @@ export default function ShardCanvas({ activeView }: { activeView: ViewId }) {
         const side = norm(cross(dir, up));
 
         const r0 = sp.rStart;
-        const r1 = sp.rStart + sp.len * (prefersReducedMotion ? 1 : 1 + Math.sin(time * 0.0005 + sp.breathPhase) * 0.035);
+        const r1 = sp.rStart + sp.len * (prefersReducedMotion ? 1 : 1 + Math.sin(time * 0.0002 + sp.breathPhase) * 0.012);
         const bw = sp.baseW, bh = sp.baseH;
         const tw = bw * sp.tipRatio, thh = bh * sp.tipRatio;
         const sk = sp.sideSkew * sp.len * 0.15;
@@ -532,9 +532,9 @@ export default function ShardCanvas({ activeView }: { activeView: ViewId }) {
 
       for (let i = 0; i < polyShards.length; i++) {
         const sh = polyShards[i];
-        const fY = prefersReducedMotion ? 0 : Math.sin(time * 0.0005 + sh.floatPhase) * 12;
-        const arx = sh.rx + (prefersReducedMotion ? 0 : time * sh.spinX);
-        const ary = sh.ry + (prefersReducedMotion ? 0 : time * sh.spinY);
+        const fY = prefersReducedMotion ? 0 : Math.sin(time * 0.0002 + sh.floatPhase) * 4;
+        const arx = sh.rx + (prefersReducedMotion ? 0 : time * sh.spinX * 0.35);
+        const ary = sh.ry + (prefersReducedMotion ? 0 : time * sh.spinY * 0.35);
         const s = sh.sz, st = sh.stretch;
 
         const raw: Vec3[] = [
@@ -564,7 +564,7 @@ export default function ShardCanvas({ activeView }: { activeView: ViewId }) {
 
       for (let r = 0; r < ribbons.length; r++) {
         const rb = ribbons[r];
-        const wave = prefersReducedMotion ? 0 : Math.sin(time * 0.00042 + r) * 8;
+        const wave = prefersReducedMotion ? 0 : Math.sin(time * 0.00018 + r) * 3;
         for (let i = 0; i < rb.pts.length - 1; i++) {
           const a = rb.pts[i];
           const b = rb.pts[i + 1];
@@ -602,9 +602,9 @@ export default function ShardCanvas({ activeView }: { activeView: ViewId }) {
         }
         if (f.nodePt) {
           const np = f.nodePt;
-          ctx.fillStyle = '#00FFFF';
+          ctx.fillStyle = '#82E1FF';
           ctx.fillRect(np.x - 1.5, np.y - 1.5, 3, 3);
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+          ctx.strokeStyle = 'rgba(220, 230, 255, 0.65)';
           ctx.lineWidth = 0.75;
           ctx.strokeRect(np.x - 3.5, np.y - 3.5, 7, 7);
         }

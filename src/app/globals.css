@@ -24,9 +24,9 @@
   --dur-short: 200ms;
   --dur-long: 320ms;
 
-  --color-paper: #0000FF;
-  --color-paper-2: #0000B3;
-  --color-paper-3: #000080;
+  --color-paper: #0E1FC8;
+  --color-paper-2: #09159A;
+  --color-paper-3: #07107A;
   --color-ink: #FFFFFF;
   --color-ink-2: #E0E7FF;
   --color-muted: #B3D9FF;
@@ -158,6 +158,8 @@ img {
 .view-home {
   justify-content: flex-end;
   align-items: flex-end;
+  animation: none;
+  opacity: 1;
 }
 
 .home-stack {
